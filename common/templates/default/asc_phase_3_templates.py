@@ -286,3 +286,50 @@ Use the following format, extracting all available relevant information from the
 [For each action: Action required, Action owner, Timescale/target date, Intended outcome]
 """
         return [{ "role": "system", "content": prompt }, get_transcript_messages(transcript)]
+
+class ReviewPLOPreProceedings(SimpleTemplate):
+    name = "ASC - Review PLO Pre-Proceedings"
+    category = "Adult Services, Commissioning and Public Health"
+    description = "Review PLO Pre-Proceedings template capturing social worker summary, family/person's response, and Chair's decisions."
+    citations_required = True
+    agenda_usage = AgendaUsage.OPTIONAL
+
+    @classmethod
+    def prompt(cls, transcript: list[DialogueEntry], agenda: str | None = None) -> list[dict[str, str]]:
+        agenda_str = ""
+        if agenda:
+            agenda_str = f"\nUse the following agenda items to help structure your notes where appropriate:\n - {'\n - '.join(topic for topic in agenda.splitlines())}\n"
+
+        prompt = f"""{ASC_PERSONA_INSTRUCTIONS}
+{agenda_str}
+Produce a structured Review PLO Pre-Proceedings meeting record based on the conversation provided.
+Use the following format, extracting all available relevant information from the transcript. If information for a section is not discussed, write "Not discussed" or "Not known".
+
+# Meeting Details
+- PERSON'S NAME: [Extract full name of the adult]
+- Date of Birth: [Extract]
+- CHAIRED BY: [Extract]
+- DATE: [Extract]
+- PREVIOUS MEETING DATES: [Extract chronological list]
+- ATTENDEES AND ROLES: [Extract]
+- SUPPORTING DOCUMENTS: [Extract title/type and relevance]
+
+# 1.0 WELCOME AND INTRODUCTIONS
+[Summarise opening, introductions, and initial information]
+
+# 2.0 UPDATE AND REVIEW
+- Social Worker's Summary: [Structured summary of information presented by Social Worker: updates, circumstances, concerns, progress]
+- Person/Family's Response: [Response of the adult and/or their family to the information presented. Distinguish individual views]
+- Review of Actions from Previous Meeting: [Updates/progress on previous actions]
+- Discussions: [Summarise substantive discussion by topic/issue]
+- Offer for Break for Legal Counsel: [Offer made and outcome]
+
+# 3.0 FURTHER ACTIONS REQUIRED
+[List each action, including what needs to happen, who is responsible, timescale/deadline]
+
+# 4.0 CHAIR'S DECISION
+- Chair's Rationale: [Reasons given by Chair for decision, capturing factors and information considered]
+- Formal Decision Regarding the PLO Process: [The formal decision and relevant next steps]
+- Details of Further Meeting: [Date, time, purpose of further meeting if arranged]
+"""
+        return [{ "role": "system", "content": prompt }, get_transcript_messages(transcript)]
