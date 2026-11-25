@@ -333,3 +333,44 @@ Use the following format, extracting all available relevant information from the
 - Details of Further Meeting: [Date, time, purpose of further meeting if arranged]
 """
         return [{ "role": "system", "content": prompt }, get_transcript_messages(transcript)]
+
+class CareAdvisorsInitialAssessment(SimpleTemplate):
+    name = "ASC - Care Advisor's Initial Assessment"
+    category = "Adult Services, Commissioning and Public Health"
+    description = "Care Advisor's Initial Assessment capturing Care Act domains, meeting overview, and actions."
+    citations_required = True
+    agenda_usage = AgendaUsage.OPTIONAL
+
+    @classmethod
+    def prompt(cls, transcript: list[DialogueEntry], agenda: str | None = None) -> list[dict[str, str]]:
+        agenda_str = ""
+        if agenda:
+            agenda_str = f"\nUse the following agenda items to help structure your notes where appropriate:\n - {'\n - '.join(topic for topic in agenda.splitlines())}\n"
+
+        prompt = f"""{ASC_PERSONA_INSTRUCTIONS}
+{agenda_str}
+Produce a structured Care Advisor's Initial Assessment record based on the conversation provided.
+Use the following format, extracting all available relevant information from the transcript. If information for a section is not discussed, write "Not discussed" or "Not known".
+
+# Attendees
+[List all attendees, their roles, and relationships]
+
+# Meeting overview
+[Provide a concise overview of the main matters discussed during the initial assessment]
+
+# Care Act Domains
+- Managing and maintaining nutrition: [Extract details, needs, and support required]
+- Maintaining personal hygiene: [Extract details, needs, and support required]
+- Managing toilet needs: [Extract details, needs, and support required]
+- Being appropriately clothed: [Extract details, needs, and support required]
+- Being able to make use of the adult's home safely: [Extract details, needs, and support required]
+- Maintaining a habitable home environment: [Extract details, needs, and support required]
+- Developing and maintaining family or other personal relationships: [Extract details, needs, and support required]
+- Accessing and engaging in work, training, education or volunteering: [Extract details, needs, and support required]
+- Making use of necessary facilities or services in the local community including public transport, and recreational facilities or services: [Extract details, needs, and support required]
+- Carrying out any caring responsibilities the adult has for a child: [Extract details, needs, and support required]
+
+# Actions
+[List actions with timescales and owners where appropriate]
+"""
+        return [{ "role": "system", "content": prompt }, get_transcript_messages(transcript)]
