@@ -157,6 +157,7 @@ export function TranscriptionTab({
                     entry={entry}
                     index={index}
                     update={update}
+                    saveTranscription={saveTranscription}
                   />
                   <TranscriptionTextArea control={control} index={index} />
                 </div>
