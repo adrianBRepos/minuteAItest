@@ -45,15 +45,15 @@ export const SpeakerNamePopover = ({
   const handleUpdateSingle = useCallback(
     (index: number) => () => {
       const updatedEntry = { ...entry, speaker: newName }
+      const updatedEntries = getValues('entries').map((e, i) =>
+        i === index ? updatedEntry : e
+      )
       update(index, updatedEntry)
       setOpen(false)
       posthog.capture('speaker_name_edited_in_transcript', {
         update_type: 'single_occurrence',
         entry_index: index,
       })
-      const updatedEntries = getValues('entries').map((e, i) =>
-        i === index ? updatedEntry : e
-      )
       saveTranscription({ entries: updatedEntries })
     },
     [entry, newName, update, getValues, saveTranscription]
