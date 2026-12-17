@@ -6,6 +6,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { DialogueEntry } from '@/lib/client'
 import { PenIcon } from 'lucide-react'
 import posthog from 'posthog-js'
 import { useCallback, useState } from 'react'
@@ -15,39 +16,49 @@ export const SpeakerNamePopover = ({
   entry,
   index,
   update,
+  saveTranscription,
 }: {
   entry: DialogueEntryForm['entries'][0]
   index: number
-  update: (index: number, etnry: DialogueEntryForm['entries'][0]) => void
+  update: (index: number, entry: DialogueEntryForm['entries'][0]) => void
+  saveTranscription: (data: { entries: DialogueEntry[] }) => Promise<void>
 }) => {
   const [open, setOpen] = useState(false)
   const { getValues } = useFormContext<DialogueEntryForm>()
   const [newName, setNewName] = useState(entry.speaker)
+
   const handleUpdateAll = useCallback(() => {
-    getValues('entries')
-      .map((e, i) => ({
-        ...e,
-        i,
-      }))
-      .filter((e) => e.speaker === entry.speaker)
-      .forEach(({ i, ...entry }) => {
-        update(i, { ...entry, speaker: newName })
-      })
+    const updatedEntries = getValues('entries').map((e) =>
+      e.speaker === entry.speaker ? { ...e, speaker: newName } : e
+    )
+    updatedEntries.forEach((e, i) => {
+      if (e.speaker === newName && getValues('entries')[i].speaker === entry.speaker) {
+        update(i, e)
+      }
+    })
     posthog.capture('speaker_name_edited_in_transcript', {
       update_type: 'all_occurances',
     })
-  }, [entry.speaker, getValues, newName, update])
+    saveTranscription({ entries: updatedEntries })
+  }, [entry.speaker, getValues, newName, update, saveTranscription])
+
   const handleUpdateSingle = useCallback(
     (index: number) => () => {
-      update(index, { ...entry, speaker: newName })
+      const updatedEntry = { ...entry, speaker: newName }
+      update(index, updatedEntry)
       setOpen(false)
       posthog.capture('speaker_name_edited_in_transcript', {
         update_type: 'single_occurrence',
         entry_index: index,
       })
+      const updatedEntries = getValues('entries').map((e, i) =>
+        i === index ? updatedEntry : e
+      )
+      saveTranscription({ entries: updatedEntries })
     },
-    [entry, newName, update]
+    [entry, newName, update, getValues, saveTranscription]
   )
+
   return (
     <Popover open={open} onOpenChange={(open) => setOpen(open)}>
       <PopoverTrigger asChild>
