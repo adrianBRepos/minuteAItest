@@ -20,7 +20,7 @@ export const Header = async () => {
         </div>
         <div>
           <Link
-            href="https://cccandpcc.sharepoint.com/sites/ICT/SitePages/Minute-AI-transcription-tool.aspx?TeamsCID=9462b575-df48-4956-89a1-553717386789&linkOpenTime=1781087220107"
+            href="https://cccandpcc.sharepoint.com/sites/ICT/SitePages/Meeting-Transcription.aspx"
             target="_blank"
             rel="noopener noreferrer"
           >
