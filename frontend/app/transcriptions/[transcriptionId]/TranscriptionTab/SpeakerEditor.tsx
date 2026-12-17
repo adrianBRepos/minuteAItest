@@ -17,7 +17,7 @@ import { useSaveTranscription } from '@/hooks/use-save-transcription'
 import { DialogueEntry, Transcription } from '@/lib/client'
 import { Edit2, Pause, Play } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FormProvider, useFieldArray, useFormContext } from 'react-hook-form'
+import { FormProvider, useFormContext } from 'react-hook-form'
 
 export const SpeakerEditor = ({
   transcription,
@@ -43,23 +43,19 @@ export const SpeakerEditor = ({
   }, [transcription.dialogue_entries])
 
   const form = useFormContext<DialogueEntryForm>()
-  const fieldArray = useFieldArray({ control: form.control, name: 'entries' })
   const [selected, setSelected] = useState<string | undefined>()
+
   const onSave = useCallback(
     (originalSpeaker: string) => (newSpeaker: string) => {
-      form
+      const updatedEntries = form
         .getValues('entries')
-        .map((e, i) => ({
-          ...e,
-          i,
-        }))
-        .filter((e) => e.speaker === originalSpeaker)
-        .forEach(({ i, ...entry }) => {
-          fieldArray.update(i, { ...entry, speaker: newSpeaker })
-        })
-      form.handleSubmit(saveTranscription)()
+        .map((e) =>
+          e.speaker === originalSpeaker ? { ...e, speaker: newSpeaker } : e
+        )
+      form.setValue('entries', updatedEntries)
+      saveTranscription({ entries: updatedEntries })
     },
-    [fieldArray, form, saveTranscription]
+    [form, saveTranscription]
   )
 
   return (
@@ -205,8 +201,6 @@ const PlayClipButton = ({
     }
     const onTimeUpdate = () => {
       const current = audio.currentTime
-
-      // Stop playback when we reach the end time
       if (current >= endTime) {
         audio.pause()
       }
